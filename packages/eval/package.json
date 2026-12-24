@@ -1,0 +1,9 @@
+{
+  "name": "@tensegritykit/eval",
+  "version": "0.0.0",
+  "type": "module",
+  "publishConfig": { "access": "public" },
+  "dependencies": {
+    "@tensegritykit/core": "workspace:*"
+  }
+}
