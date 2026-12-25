@@ -140,9 +140,10 @@ Phases: 0 Foundation → `core` → `eval` → `rag`.
   `pnpm check:exports` verifies packed tarballs import with types), lint and format
   (ESLint type-aware + Prettier), test runner (Vitest, tests beside source in
   `src/*.test.ts`, excluded from published files). `pnpm check` runs format, lint,
-  typecheck and tests.
-- **Next:** CI pipeline.
-- **Then:** Changesets, playground, boundary lint rule, LICENSE and secret scanning.
+  typecheck and tests. CI pipeline (GitHub Actions on every pull request and push to
+  `main`, Node 22 and 24).
+- **Next:** Changesets release setup.
+- **Then:** playground, boundary lint rule, LICENSE and secret scanning.
 
 ## Sources of Truth
 
