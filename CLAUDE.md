@@ -137,10 +137,12 @@ Phases: 0 Foundation → `core` → `eval` → `rag`.
 
 - **Done:** competitor review, npm and GitHub organizations, pnpm workspace, shared
   TypeScript configuration, package build and exports (`tsc -b`, no bundler;
-  `pnpm check:exports` verifies packed tarballs import with types).
-- **Next:** lint and format.
-- **Then:** test runner, CI, Changesets, playground, boundary lint rule, LICENSE and
-  secret scanning.
+  `pnpm check:exports` verifies packed tarballs import with types), lint and format
+  (ESLint type-aware + Prettier), test runner (Vitest, tests beside source in
+  `src/*.test.ts`, excluded from published files). `pnpm check` runs format, lint,
+  typecheck and tests.
+- **Next:** CI pipeline.
+- **Then:** Changesets, playground, boundary lint rule, LICENSE and secret scanning.
 
 ## Sources of Truth
 

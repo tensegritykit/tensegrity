@@ -18,6 +18,14 @@ for dir in "$root"/packages/*/; do
   pnpm -C "$dir" pack --pack-destination "$tmp/tarballs" >/dev/null
 done
 
+# Test files must never be published.
+for tgz in "$tmp"/tarballs/*.tgz; do
+  if tar -tzf "$tgz" | grep -q '\.test\.'; then
+    echo "check-exports: $(basename "$tgz") contains test files" >&2
+    exit 1
+  fi
+done
+
 cd "$tmp/consumer"
 deps=""
 for tgz in "$tmp"/tarballs/*.tgz; do
