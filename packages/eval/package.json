@@ -2,7 +2,25 @@
   "name": "@tensegritykit/eval",
   "version": "0.0.0",
   "type": "module",
-  "publishConfig": { "access": "public" },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
     "@tensegritykit/core": "workspace:*"
   }
