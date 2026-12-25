@@ -1,63 +1,145 @@
-# The Sort Station — Project Context
+# Tensegrity
 
-## What this is
-Marketing website for **The Sort Station**, a new home organizing company serving the DFW (Dallas–Fort Worth) area. Single-page landing site + booking flow. New company, no existing brand assets beyond what's defined below.
+An open-source TypeScript toolkit of reusable AI primitives, built on top of existing
+SDKs (primarily the Vercel AI SDK) rather than competing with them.
 
-## Vibe / Design Direction
-**A bit chic and warm.** Not corporate-cold, not cutesy-rustic. Confident and calm, with warmth coming through color and type rather than clutter or heavy decoration. Avoid generic "AI-default" design cliches (e.g. cream + terracotta + high-contrast serif combos) — this brand should feel intentional, not templated.
+## Goals
+In priority order:
+1. **Practical utility** — primitives that are reusable in production projects.
+2. **Legibility** — a documented, readable implementation of the building blocks behind
+   modern AI tooling.
 
-## Brand System
+Tensegrity is **not** an alternative to Mastra, which already covers most of this scope.
+Its differentiators are being thin, legible and measured.
 
-**Colors** (final):
-- `#2C3E50` — navy. Primary text/headlines, nav, primary CTA buttons. Acts as the site's only "dark" anchor (no separate near-black needed).
-- `#F6F3EC` — off-white. Primary background.
-- `#6E7F5C` — sage. Secondary accent — section backgrounds, icons, secondary buttons, step markers.
-- `#D9A69C` — blush. Sparing accent only — backgrounds, borders, hover states, decorative details. **Do not use as text color** — fails contrast against the off-white background.
+- Repository: `tensegritykit/tensegrity`
+- npm scope: `@tensegritykit`
 
-**Fonts** (final):
-- **Newsreader** (serif) — headlines and body copy. Calm, warm, editorial.
-- **Space Grotesk** (sans) — nav, UI chrome, labels, buttons, form fields. Carries a slightly structured "systems/labels" feel that ties into the organizing concept.
+## Scope
 
-**Conceptual thread**: home organizing = labels, systems, tags. Where it fits naturally (service tags, UI labels), lean into that motif rather than generic icon-card design. Don't force it everywhere.
+### v1 packages (full depth)
 
-## Site Structure
+| Package | Depends on | Contents |
+| --- | --- | --- |
+| `core` | Vercel AI SDK | `Provider` interface (generate, stream, usage, cost), message history, streaming handler, retry/backoff, structured output, error types |
+| `eval` | `core` | Dataset loaders, scorers, calibrated LLM judge, confidence intervals, regression diff, CLI report |
+| `rag` | `core` | Loaders (md/pdf/txt), chunker, in-memory/SQLite vector store, retriever, citation formatter |
 
-Single scrolling page. Sections in order:
-1. **Hero** — headline with a text animation (style TBD at build time) + before/after slider (use clearly-illustrative stock photos for now, swap for real job photos later)
-2. **Our Services** — Closets/Pantries/Kitchens, Whole-Home Organizing, Moving Prep & Unpacking. Photo-led layout (not icon cards), each with a small label-tag motif and concrete bullet examples of what's included, not just a vague description.
-3. **How It Works** — numbered step sequence (in-person vs. virtual consultation format still TBD — placeholder copy for now). Doubles as the trust-builder section since there are no testimonials yet (new company).
-4. **About Us** — real content provided by client, ready to use.
-5. **Gallery** — placeholder/stock images for now.
-6. **Book a Consultation** — the CTA and primary conversion path. Booking backend (calendar integration, availability logic, email notifications) is being spec'd separately — build the frontend form/UI now with mock/static behavior; wire up real booking logic later.
+### Deferred packages
+Built only when a consuming project requires them: `tool-use` (on `core`), `agentic`
+and `mcp` (on `core` and `tool-use`).
 
-**Nav**: Our Services · How It Works · About Us · Gallery · **Book a Consultation** (styled as a distinct filled button, not a plain link). Collapses to hamburger on mobile with the Book a Consultation button staying visible outside the collapsed menu.
+### Out of scope for v1
+`react`, landing page marketing sections, workflow automation, model router,
+multi-agent orchestration, MCP OAuth, multi-tenant auth.
 
-## Tech Stack
-- Next.js (App Router) + TypeScript + Tailwind CSS
-- Deployed on Vercel
-- Booking backend (when built): Vercel serverless functions, Google Calendar API (OAuth2, personal Gmail), Resend for email, Google Maps Places Autocomplete for address — **not in scope for this phase**
+The first consuming project is undecided and must be chosen before work on `rag` begins.
 
-## Project Conventions
-- `app/` — routes and pages. `app/page.tsx` should stay thin — just compose section components in order, no layout/markup logic living directly in the page file.
-- `app/api/` — serverless API routes (reserved for booking endpoints, not yet implemented)
-- `components/` — UI components (Hero, ServiceCard, HowItWorks, AboutUs, Gallery, BookingForm, Nav, Footer, etc.)
-- `lib/` — shared logic, helpers (reserved for booking/calendar logic later)
-- Functional components, typed props, no `any`
-- Mobile-first responsive — booking flow especially must work cleanly one-handed on phone
+## Design Rules
 
-**Modular architecture — this matters for this project specifically:**
-- One component per file, one clear responsibility each. Each landing-page section (Hero, Services, HowItWorks, AboutUs, Gallery, BookingForm) is its own self-contained component — no giant single-file page.
-- Break sections down further where it helps: e.g. `Services` composes multiple `ServiceCard` instances rather than repeating markup inline; `HowItWorks` composes `StepItem` components.
-- Shared/repeated UI (buttons, section headings, tags/labels, the nav CTA) should be small reusable components in `components/ui/`, not copy-pasted per section — this site reuses the same button style and label-tag motif across several sections, so extract those early rather than after duplication piles up.
-- Keep content (copy, service list, step list) separate from layout where reasonable — e.g. a `data/services.ts` or similar array of service objects that `Services` maps over, rather than hardcoded JSX per card. Makes future edits (new service, copy change) a data change, not a markup change.
-- Favor composition and clear prop interfaces over deeply nested logic in one component — the goal is that any single file can be opened, understood, and edited in isolation without needing to trace through the rest of the codebase.
+- Packages depend only on layers below them. No cycles.
+- Only `core` touches the AI SDK. All other packages depend on the `Provider` interface.
+- `VectorStore`, `EmbeddingProvider` and `Scorer` are plain interfaces with in-memory
+  defaults and swappable adapters.
+- `rag` and `mcp` expose themselves as tools, so `agentic` remains a small loop.
+- Write a custom provider adapter only if the AI SDK lacks the provider or a required
+  feature, or to demonstrate that the interface is swappable.
+- API keys stay server-side. The browser calls a Next.js route handler.
 
-## Current Phase
-**Frontend build only.** Build out all sections above with the finalized brand system, using stock/placeholder content where real content isn't ready yet (see Site Structure notes per section). Booking form should exist visually and structurally but does not need real calendar/email integration yet — that's a separate follow-up phase.
+## Depth Requirements
+Depth means failure handling and measured design choices, not additional features.
 
-## Still Undecided (don't block on these — use sensible placeholder/defaults and flag with a `// TODO:` comment)
-- In-person vs. virtual consultation format (affects How It Works copy)
-- Pricing visibility (shown vs. fully consult-driven) — default to no pricing shown
-- Working hours for the booking calendar
-- Contact info placement (phone/email in header vs. footer) — default to footer only for now
-- Domain (not yet acquired)
+**core:** retry that respects `Retry-After`, with jitter; timeouts and abort propagation
+through streams; structured-output repair loop (validate with Zod, return the error to
+the model, stop after N attempts); context-window strategies; per-call cost tracking; a
+mock provider that injects 429s, mid-stream disconnects and malformed JSON. Prompt
+caching and OpenTelemetry follow after `core` 0.1.0.
+
+**rag:** chunking strategies compared using `eval` retrieval metrics; hybrid search
+(BM25 + vectors with reciprocal rank fusion); reranking; metadata filters; content-hash
+deduplication; citations with span offsets; abstain threshold.
+
+## Eval Design
+
+- **Datasets:** JSONL/CSV, Hugging Face (cached), and a private golden set of ~50
+  hand-verified cases kept **outside the repository**, with a small public sample
+  committed. Record the dataset content hash on every run. Maintain separate dev and
+  held-out splits.
+- **Scorers, cheapest first:** exact match, token F1, JSON-schema validity, tool-call
+  correctness; then recall@k, MRR, nDCG; an LLM judge only for qualitative criteria.
+- **Judge calibration:** report agreement with 30–50 hand labels (accuracy or Cohen's
+  kappa) before relying on the judge. A model never grades its own output.
+- **Statistics:** repeat stochastic cases, compute bootstrap confidence intervals,
+  compare on identical cases, and flag a regression only when it exceeds noise.
+- **Run records:** one JSON record per run. A cost cap halts a run with a typed error.
+- **Build order:** single-case walking skeleton; then loaders, deterministic scorers and
+  statistics (no API key required); judge last.
+
+## Repository Layout
+
+```
+packages/{core,eval,rag}/        additional packages only when needed
+examples/<name>/                 `pnpm example` + <name>.demo.tsx
+apps/web/                        /playground + landing site, imports the demos
+```
+
+## Examples and Demos
+
+- Each example runs with a single `pnpm example` command and includes a `.env.example`,
+  seeded fake data, no external service dependencies, and expected output in its README.
+- Each package's demo is built alongside the package. Packages without a visual surface
+  ship a recorded terminal run.
+- `demos.ts` lists `{ name, Demo }` entries rendered by `/playground` (dev mode or env
+  flag only).
+- Packages never import from `examples/` or `apps/` (enforced via ESLint
+  `no-restricted-imports`).
+- Every demo supports a mock mode. The public site never spends the project's API key,
+  except for one rate-limited flagship demo (RAG scored with `eval`).
+
+## Conventions
+
+- pnpm workspaces, Node >= 22, ESM, TypeScript **~6.0** (`typescript-eslint` does not
+  yet support 7).
+- Strict shared configuration in `tsconfig.base.json` with project references. Build
+  with `pnpm build`.
+- Changesets for per-package versioning. Each package is published when complete,
+  starting at 0.1.0.
+- Tests run offline. Real API calls are recorded for replay, with keys and auth headers
+  scrubbed.
+- Conventional Commits. One component per branch and pull request once CI is in place.
+- Never commit `.env` files. LICENSE, SECURITY.md and secret scanning are part of
+  phase 0.
+
+## Definition of Done (per component)
+
+- Public types are written first and exported.
+- Tests cover the success path and at least one failure path, and run offline.
+- README documents the design decision and the alternatives rejected.
+- Demo works in mock mode without an API key.
+
+## Workflow
+
+- Work one task at a time from the Notion board "Tensegrity — Task Board" (via the
+  Notion MCP). Move a card to In progress when starting and to Done once its "Done when"
+  criteria are met.
+- Explain the reasoning behind implementation choices and flag common pitfalls.
+- For each component, the maintainer defines the types and failure cases first; Claude
+  then drafts the implementation for review.
+
+## Status (25 December 2026)
+
+Phases: 0 Foundation → `core` → `eval` → `rag`.
+
+- **Done:** competitor review, npm and GitHub organizations, pnpm workspace, shared
+  TypeScript configuration.
+- **Next:** package build and exports.
+- **Then:** lint and format, test runner, CI, Changesets, playground, boundary lint rule,
+  LICENSE and secret scanning.
+
+## Sources of Truth
+
+- v1 Build Spec (scope and design): https://claude.ai/artifact/JVZ4S2Wgqex9gcncv7F7Mo
+- Build Plan and Task Board: Notion, under "Tensegrity"
+
+This file is a summary. If it conflicts with the spec, ask the maintainer before
+proceeding.
