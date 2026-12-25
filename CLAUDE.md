@@ -4,7 +4,9 @@ An open-source TypeScript toolkit of reusable AI primitives, built on top of exi
 SDKs (primarily the Vercel AI SDK) rather than competing with them.
 
 ## Goals
+
 In priority order:
+
 1. **Practical utility** — primitives that are reusable in production projects.
 2. **Legibility** — a documented, readable implementation of the building blocks behind
    modern AI tooling.
@@ -19,17 +21,19 @@ Its differentiators are being thin, legible and measured.
 
 ### v1 packages (full depth)
 
-| Package | Depends on | Contents |
-| --- | --- | --- |
-| `core` | Vercel AI SDK | `Provider` interface (generate, stream, usage, cost), message history, streaming handler, retry/backoff, structured output, error types |
-| `eval` | `core` | Dataset loaders, scorers, calibrated LLM judge, confidence intervals, regression diff, CLI report |
-| `rag` | `core` | Loaders (md/pdf/txt), chunker, in-memory/SQLite vector store, retriever, citation formatter |
+| Package | Depends on    | Contents                                                                                                                                |
+| ------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`  | Vercel AI SDK | `Provider` interface (generate, stream, usage, cost), message history, streaming handler, retry/backoff, structured output, error types |
+| `eval`  | `core`        | Dataset loaders, scorers, calibrated LLM judge, confidence intervals, regression diff, CLI report                                       |
+| `rag`   | `core`        | Loaders (md/pdf/txt), chunker, in-memory/SQLite vector store, retriever, citation formatter                                             |
 
 ### Deferred packages
+
 Built only when a consuming project requires them: `tool-use` (on `core`), `agentic`
 and `mcp` (on `core` and `tool-use`).
 
 ### Out of scope for v1
+
 `react`, landing page marketing sections, workflow automation, model router,
 multi-agent orchestration, MCP OAuth, multi-tenant auth.
 
@@ -47,6 +51,7 @@ The first consuming project is undecided and must be chosen before work on `rag`
 - API keys stay server-side. The browser calls a Next.js route handler.
 
 ## Depth Requirements
+
 Depth means failure handling and measured design choices, not additional features.
 
 **core:** retry that respects `Retry-After`, with jitter; timeouts and abort propagation
@@ -131,10 +136,11 @@ apps/web/                        /playground + landing site, imports the demos
 Phases: 0 Foundation → `core` → `eval` → `rag`.
 
 - **Done:** competitor review, npm and GitHub organizations, pnpm workspace, shared
-  TypeScript configuration.
-- **Next:** package build and exports.
-- **Then:** lint and format, test runner, CI, Changesets, playground, boundary lint rule,
-  LICENSE and secret scanning.
+  TypeScript configuration, package build and exports (`tsc -b`, no bundler;
+  `pnpm check:exports` verifies packed tarballs import with types).
+- **Next:** lint and format.
+- **Then:** test runner, CI, Changesets, playground, boundary lint rule, LICENSE and
+  secret scanning.
 
 ## Sources of Truth
 
